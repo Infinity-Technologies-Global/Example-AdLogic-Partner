@@ -10,9 +10,9 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.ads.module.ads.ERainAd
-import com.ads.module.ads.wrapper.ApNativeAd
-import com.ads.module.admob.AppOpenManager
+import com.ads.nkh.ads.NkhAd
+import com.ads.nkh.ads.wrapper.ApNativeAd
+import com.ads.nkh.admob.AppOpenManager
 import com.itg.devconfig.dialog.DialogAdminOrganicAds
 import com.hjq.permissions.dsl.xxPermissions
 import com.hjq.permissions.permission.PermissionLists
@@ -91,9 +91,9 @@ class MainActivity : BaseActivityWithBanner<ActivityMainBinding>() {
     // ─── SDK Version ──────────────────────────────────────────
 
     private fun showSdkVersionInfo() {
-        val erainVersion = BuildConfig.ERAIN_STUDIO_VERSION
+        val nkhVersion = BuildConfig.NKH_STUDIO_VERSION
         val adsVersion = BuildConfig.PLAY_SERVICES_ADS_VERSION
-        mBinding.tvSdkVersion.text = "ERain Studio v$erainVersion • Ads SDK v$adsVersion"
+        mBinding.tvSdkVersion.text = "NKH NextGen v$nkhVersion • Ads SDK v$adsVersion"
     }
 
     // ─── Consent ──────────────────────────────────────────────
@@ -416,14 +416,14 @@ class MainActivity : BaseActivityWithBanner<ActivityMainBinding>() {
     private data class FlagInfo(val name: String, val getter: () -> Boolean)
 
     private val flags = listOf(
-        FlagInfo("shouldDisplayNativeOnboardingFull1") { ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(AdRemoteConfig.native_onboarding_fullscreen_1_3.enableUaCheck) },
-        FlagInfo("shouldDisplayNativeOnboardingFull2") { ERainAd.getInstance().getShouldDisplayNativeOnboardingFull2(AdRemoteConfig.native_onboarding_fullscreen_1_4.enableUaCheck) },
-        FlagInfo("shouldDisplayNativeOnboardingNormal2") { ERainAd.getInstance().getShouldDisplayNativeOnboardingNormal2(AdRemoteConfig.native_onboarding_1_4.enableUaCheck) },
-        FlagInfo("shouldDisplayNativeHome") { ERainAd.getInstance().getShouldDisplayNativeHome(AdRemoteConfig.native_home.enableUaCheck) },
-        FlagInfo("shouldDisplayNativePermission") { ERainAd.getInstance().getShouldDisplayNativePermission(AdRemoteConfig.native_permission.enableUaCheck) },
-        FlagInfo("shouldDisplayInterOnboarding") { ERainAd.getInstance().getShouldDisplayInterOnboarding(AdRemoteConfig.inter_onboarding.enableUaCheck) },
-        FlagInfo("shouldDisplayNativeWelcomeBack") { ERainAd.getInstance().getShouldDisplayInterWelcomeBack(AdRemoteConfig.native_welcome.enableUaCheck) },
-        FlagInfo("shouldDisplayWidgetUninstall") { ERainAd.getInstance().getShouldDisplayWidgetUninstall(RemoteConfigUtils.getOnEnableUninstallWidget()) },
+        FlagInfo("shouldDisplayNativeOnboardingFull1") { NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(AdRemoteConfig.native_onboarding_fullscreen_1_3.enableUaCheck) },
+        FlagInfo("shouldDisplayNativeOnboardingFull2") { NkhAd.getInstance().getShouldDisplayNativeOnboardingFull2(AdRemoteConfig.native_onboarding_fullscreen_1_4.enableUaCheck) },
+        FlagInfo("shouldDisplayNativeOnboardingNormal2") { NkhAd.getInstance().getShouldDisplayNativeOnboardingNormal2(AdRemoteConfig.native_onboarding_1_4.enableUaCheck) },
+        FlagInfo("shouldDisplayNativeHome") { NkhAd.getInstance().getShouldDisplayNativeHome(AdRemoteConfig.native_home.enableUaCheck) },
+        FlagInfo("shouldDisplayNativePermission") { NkhAd.getInstance().getShouldDisplayNativePermission(AdRemoteConfig.native_permission.enableUaCheck) },
+        FlagInfo("shouldDisplayInterOnboarding") { NkhAd.getInstance().getShouldDisplayInterOnboarding(AdRemoteConfig.inter_onboarding.enableUaCheck) },
+        FlagInfo("shouldDisplayNativeWelcomeBack") { NkhAd.getInstance().getShouldDisplayInterWelcomeBack(AdRemoteConfig.native_welcome.enableUaCheck) },
+        FlagInfo("shouldDisplayWidgetUninstall") { NkhAd.getInstance().getShouldDisplayWidgetUninstall(RemoteConfigUtils.getOnEnableUninstallWidget()) },
     )
 
     private fun buildFlagRows() {

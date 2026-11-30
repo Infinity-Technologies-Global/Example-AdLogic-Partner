@@ -21,7 +21,7 @@ Mục tiêu: giảm sai lệch giữa các app, dễ bảo trì, dễ audit và 
 
 ### 2. Logic và flow load/show Ads là chuẩn tối ưu
 
-Luồng hiện tại trong base — khởi tạo sớm tại `GlobalApp`, đồng bộ config tại `Splash`, preload theo màn kế tiếp, gate tập trung trong `AdsManager`, organic qua `ERainAd.getShouldDisplay*(enableUaCheck)` — đã được chuẩn hóa sau nhiều vòng tối ưu về **thời điểm load**, **tránh jank UI**, **fallback khi mất mạng/mua hàng**, và **điều kiện hiển thị theo cohort**.
+Luồng hiện tại trong base — khởi tạo sớm tại `GlobalApp`, đồng bộ config tại `Splash`, preload theo màn kế tiếp, gate tập trung trong `AdsManager`, organic qua `NkhAd.getShouldDisplay*(enableUaCheck)` — đã được chuẩn hóa sau nhiều vòng tối ưu về **thời điểm load**, **tránh jank UI**, **fallback khi mất mạng/mua hàng**, và **điều kiện hiển thị theo cohort**.
 
 **Đối tác không tự ý thay đổi flow cốt lõi** (ví dụ: gọi trực tiếp SDK bỏ qua `AdsManager`, bỏ gate organic, hoặc load/show không đúng thứ tự màn) trừ khi có phê duyệt kỹ thuật từ Infinity.
 
@@ -46,7 +46,7 @@ Với màn hình **do app tự thêm** (không có sẵn trong base), đối tá
 1. Khai báo placement trong `ad_config.json` / `ad_config_debug.json` và property tương ứng trong `AdRemoteConfig`.
 2. Thêm method load trong `AdsManager` (native qua `loadNativeInternal`, inter qua pattern `load` + `show`).
 3. Activity/Fragment: gọi load ở `initViews` (có thể `postDelayed` ngắn), observe LiveData, `populateNativeAdView` khi có ad; ẩn container khi `null`.
-4. Nếu placement thuộc nhóm nhạy cảm (onboarding-like, welcome, home, permission, widget…): **bắt buộc 100%** gắn `ERainAd.getInstance().getShouldDisplay*(config.enableUaCheck)` đúng mapping mục 4.
+4. Nếu placement thuộc nhóm nhạy cảm (onboarding-like, welcome, home, permission, widget…): **bắt buộc 100%** gắn `NkhAd.getInstance().getShouldDisplay*(config.enableUaCheck)` đúng mapping mục 4.
 5. Banner: extend `BaseActivityWithBanner`, cấu hình `BannerConfig`, không tự load banner ngoài `AdsManager.loadBanner`.
 
 Tài liệu UI/Ads chi tiết (kích thước CTA, delay nút Done, vị trí native theo page): [Infinity UI Documentation — Language & Onboarding](https://interim-pink-4gmxxkfh.edgeone.app/).
@@ -55,11 +55,11 @@ Tài liệu UI/Ads chi tiết (kích thước CTA, delay nút Done, vị trí na
 
 ## 0. SDK & Version (GMA Next-Gen)
 
-Base này chạy trên **ERain-Studio 2.5**, được xây trên **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`), thay cho `play-services-ads` cũ. Phần xử lý load/show bên trong (request, preload, retry, khởi tạo SDK) nằm trong ERain; API ERain mà app gọi (`ERainAd`, `Admob`, `AppOpenManager`, callback) giữ nguyên tên hàm.
+Base này chạy trên **NKH-NextGen 1.0.5**, được xây trên **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`), thay cho `play-services-ads` cũ. Phần xử lý load/show bên trong (request, preload, retry, khởi tạo SDK) nằm trong NKH; API NKH mà app gọi (`NkhAd`, `Admob`, `AppOpenManager`, callback) giữ nguyên tên hàm.
 
 | Thư viện | Biến trong `versions.gradle` | Version |
 |---|---|---|
-| ERain-Studio (`com.github.trongluan99:ERain-Studio`) | `erain_studio_version` | `2.5` |
+| NKH-NextGen (`com.github.trongluan99:NKH-NextGen`) | `nkh_studio_version` | `1.0.5` |
 | GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | `ads_mobile_sdk_version` | `1.6.0` |
 | Play Billing (`com.android.billingclient:billing`) | `billing_version` | `9.0.0` |
 | DevConfig (release GitHub "1.1.3 - nextgen", tag `1.1.3`) | `dev_config_version` | `1.1.3` |
@@ -68,7 +68,7 @@ Base này chạy trên **ERain-Studio 2.5**, được xây trên **Google Mobile
 **Quy tắc bắt buộc:**
 
 - **Không** thêm `com.google.android.gms:play-services-ads`, kể cả gián tiếp qua thư viện khác. SDK cũ không chạy chung được với Next-Gen (build lỗi `Duplicate class com.google.android.gms.ads.*`). Không dùng DevConfig bản `*-partner` vì các bản này kéo SDK cũ.
-- **Không** gọi `MobileAds.initialize(...)` trong app. `ERainAd.getInstance().init(...)` đã khởi tạo Next-Gen SDK (kèm `InitializationConfig` và test device).
+- **Không** gọi `MobileAds.initialize(...)` trong app. `NkhAd.getInstance().init(...)` đã khởi tạo Next-Gen SDK (kèm `InitializationConfig` và test device).
 - Kiểu dữ liệu Google Ads phải import từ package Next-Gen:
 
   | Cũ (không dùng) | Next-Gen |
@@ -80,14 +80,14 @@ Base này chạy trên **ERain-Studio 2.5**, được xây trên **Google Mobile
   | `com.google.android.gms.ads.rewarded.RewardedAd` / `RewardItem` | `com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd` / `RewardItem` |
 
 - Layout native (`layout_native_*.xml`, `layout_shimmer_native_*.xml`) phải dùng thẻ Next-Gen `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` và `...nativead.MediaView`. Thẻ cũ `com.google.android.gms.ads.nativead.*` sẽ crash lúc runtime.
-- DevConfig `1.1.3` kéo theo `NKH-NextGen` (chỉ DevConfig dùng nội bộ). Code app chỉ dùng ERain (`com.ads.module.*`) — không import `com.ads.nkh.*`.
-- Next-Gen SDK có thể trả callback quảng cáo ở background thread. Nếu code ngoài ERain/`AdsManager` cập nhật UI trực tiếp trong callback ad, phải chuyển về main thread trước.
+- DevConfig `1.1.3` phụ thuộc `NKH-NextGen 1.0.0`; Gradle tự nâng lên `1.0.5` của app, nên DevConfig và app dùng chung một NKH. Không thêm ERain-Studio (`com.ads.module.*`) song song với NKH.
+- Next-Gen SDK có thể trả callback quảng cáo ở background thread. Nếu code ngoài NKH/`AdsManager` cập nhật UI trực tiếp trong callback ad, phải chuyển về main thread trước.
 
-**Ads Debug Console (ERain 2.5):** ERain 2.5 có sẵn debug console (nút nổi + inspector gồm lịch sử ad, thông tin bidding, Google Ad Inspector). Console chỉ bật khi app debuggable **và** `ERainAdConfig` dùng `ENVIRONMENT_DEVELOP` — không bao giờ hiện ở bản release. Điều khiển trước `ERainAd.init(...)`:
+**Ads Debug Console (NKH-NextGen):** NKH-NextGen có sẵn debug console (nút nổi + inspector gồm lịch sử ad, thông tin bidding, Google Ad Inspector). Console chỉ bật khi app debuggable **và** `NkhAdConfig` dùng `ENVIRONMENT_DEVELOP` — không bao giờ hiện ở bản release. Điều khiển trước `NkhAd.init(...)`:
 
 ```kotlin
-mERainAdConfig.isEnableDebugMode = false          // tắt hẳn console
-mERainAdConfig.isShowFloatingDebugButton = false  // chỉ ẩn nút nổi (base đang dùng)
+mNkhAdConfig.isEnableDebugMode = false          // tắt hẳn console
+mNkhAdConfig.isShowFloatingDebugButton = false  // chỉ ẩn nút nổi (base đang dùng)
 ```
 
 ## 1. Khởi tạo Ads và Config
@@ -104,10 +104,10 @@ Thứ tự trong `GlobalApp.onCreate()` (bắt buộc follow):
 |:---:|---------|----------|
 | 1 | `DevConfig.init(...)` | DevConfig UI — version libs ads (xem mục 1.3) |
 | 2 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
-| 3 | `initAds()` | `ERainAd` (đồng thời khởi tạo GMA Next-Gen SDK) + rule resume/inter (xem mục 1.5) |
+| 3 | `initAds()` | `NkhAd` (đồng thời khởi tạo GMA Next-Gen SDK) + rule resume/inter (xem mục 1.5) |
 | 4 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | Đăng ký `AppLifecycleObserver` nếu cần welcome flow |
 
-> Không gọi `MobileAds.initialize(...)` — Next-Gen SDK được khởi tạo bởi `ERainAd.getInstance().init(...)` (xem mục 0).
+> Không gọi `MobileAds.initialize(...)` — Next-Gen SDK được khởi tạo bởi `NkhAd.getInstance().init(...)` (xem mục 0).
 
 - `SplashActivity.checkRemoteConfigResult()`:
   - `AdRemoteConfig.initialize(this, RemoteConfigUtils.getAdRemoteConfig())` để apply config mới nhất từ remote.
@@ -119,7 +119,7 @@ Gọi **sớm** trong `onCreate()`, trước `initAdRemoteConfig()` và `initAds
 ```kotlin
 DevConfig.init(
     context = this,
-    nkhStudioVersion = BuildConfig.ERAIN_STUDIO_VERSION,
+    nkhStudioVersion = BuildConfig.NKH_STUDIO_VERSION,
     playServicesAdsVersion = BuildConfig.PLAY_SERVICES_ADS_VERSION,
     gdprModuleVersion = BuildConfig.GDPR_MODULE_VERSION
 )
@@ -127,7 +127,7 @@ DevConfig.init(
 
 | Tham số | Nguồn `BuildConfig` | Hiển thị trên DevConfig UI |
 |---------|---------------------|----------------------------|
-| `nkhStudioVersion` | `ERAIN_STUDIO_VERSION` | ERain Studio / ads module version |
+| `nkhStudioVersion` | `NKH_STUDIO_VERSION` | NKH NextGen / ads module version |
 | `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | Version GMA Next-Gen SDK (`ads-mobile-sdk`) |
 | `gdprModuleVersion` | `GDPR_MODULE_VERSION` | GDPR module version |
 
@@ -138,7 +138,7 @@ DevConfig.init(
 > **Bắt buộc cấu hình trong `app/build.gradle`:** để DevConfig UI hiển thị đúng thông tin version, đối tác phải khai báo đủ 3 dòng `buildConfigField` bên dưới (ở cả `debug` và `release`):
 >
 > ```gradle
-> buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
+> buildConfigField "String", "NKH_STUDIO_VERSION", "\"$nkh_studio_version\""
 > buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
 > buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 > ```
@@ -149,15 +149,15 @@ DevConfig.init(
 
 Trong base hiện tại, phần tích hợp chính nằm ở `GlobalApp.initAds()`. Đối tác nên giữ nguyên pattern này khi tạo app mới:
 
-1. Chọn `environment` theo build type (`ERainAdConfig.ENVIRONMENT_DEVELOP` / `ERainAdConfig.ENVIRONMENT_PRODUCTION`).
-2. Tạo `mERainAdConfig = ERainAdConfig(this, environment)`.
-3. Set các trường config cần thiết trước khi `ERainAd.init(...)`:
+1. Chọn `environment` theo build type (`NkhAdConfig.ENVIRONMENT_DEVELOP` / `NkhAdConfig.ENVIRONMENT_PRODUCTION`).
+2. Tạo `mNkhAdConfig = NkhAdConfig(this, environment)`.
+3. Set các trường config cần thiết trước khi `NkhAd.init(...)`:
    - `adjustConfig`
    - `facebookClientToken`
    - `adjustTokenTiktok`
    - `intervalInterstitialAd`
    - `idAdResume`
-4. Gọi `ERainAd.getInstance().init(this, mERainAdConfig)`.
+4. Gọi `NkhAd.getInstance().init(this, mNkhAdConfig)`.
 5. Set các rule bổ sung cho resume/inter:
    - `Admob.getInstance().setDisableAdResumeWhenClickAds(true)`
    - `Admob.getInstance().setOpenActivityAfterShowInterAds(true)`
@@ -167,17 +167,17 @@ Snippet tham chiếu:
 ```kotlin
 private fun initAds() {
     val environment =
-        if (BuildConfig.DEBUG) ERainAdConfig.ENVIRONMENT_DEVELOP else ERainAdConfig.ENVIRONMENT_PRODUCTION
-    mERainAdConfig = ERainAdConfig(this, environment)
+        if (BuildConfig.DEBUG) NkhAdConfig.ENVIRONMENT_DEVELOP else NkhAdConfig.ENVIRONMENT_PRODUCTION
+    mNkhAdConfig = NkhAdConfig(this, environment)
 
-    mERainAdConfig.adjustConfig = AdjustConfig(true, resources.getString(R.string.adjust_token))
-    mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
-    mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
-    mERainAdConfig.intervalInterstitialAd = 35
-    mERainAdConfig.isShowFloatingDebugButton = false // Ads Debug Console của ERain 2.5 (xem mục 0)
-    mERainAdConfig.idAdResume = ""
+    mNkhAdConfig.adjustConfig = AdjustConfig(true, resources.getString(R.string.adjust_token))
+    mNkhAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
+    mNkhAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
+    mNkhAdConfig.intervalInterstitialAd = 35
+    mNkhAdConfig.isShowFloatingDebugButton = false // Ads Debug Console của NKH-NextGen (xem mục 0)
+    mNkhAdConfig.idAdResume = ""
 
-    ERainAd.getInstance().init(this, mERainAdConfig)
+    NkhAd.getInstance().init(this, mNkhAdConfig)
 }
 ```
 
@@ -201,7 +201,7 @@ Trước khi release, xác minh AdMob application ID và cấu hình Privacy & m
   - Mở app thường: `AdRemoteConfig.inter_splash`.
   - ShortCut Uninstall: `AdRemoteConfig.inter_splash_uninstall`.
   - Điều kiện: `isEnable == true` và có mạng.
-  - API: `ERainAd.getInstance().loadSplashInterstitialAds(...)`.
+  - API: `NkhAd.getInstance().loadSplashInterstitialAds(...)`.
   - Sau khi load thành công (`onAdLoaded`) thì preload `native_language` (không preload khi vào từ ShortCut Uninstall).
 - Banner Splash:
   - Mở app thường: `AdRemoteConfig.banner_splash`.
@@ -236,7 +236,7 @@ Trước khi release, xác minh AdMob application ID và cấu hình Privacy & m
 - Reload theo `reloadIntervalSeconds`.
 
 ### 2.6 ShortCut config + load Ads
-- **Enable/disable chỉ theo Remote Config**: không hard-code bật shortcut trong app. Ví dụ ShortCut Uninstall dùng flag `on_enable_uninstall_widget` (`RemoteConfigUtils.getOnEnableUninstallWidget()`), kết hợp `ERainAd.getInstance().getShouldDisplayWidgetUninstall(...)` trước khi `ShortcutManager.initShortCut(...)`.
+- **Enable/disable chỉ theo Remote Config**: không hard-code bật shortcut trong app. Ví dụ ShortCut Uninstall dùng flag `on_enable_uninstall_widget` (`RemoteConfigUtils.getOnEnableUninstallWidget()`), kết hợp `NkhAd.getInstance().getShouldDisplayWidgetUninstall(...)` trước khi `ShortcutManager.initShortCut(...)`.
 - **ShortCut Uninstall — flow bắt buộc**:
   1. User bấm shortcut → mở `SplashActivity` (kèm `FROM_SHORTCUT = ACTION_OPEN_UNINSTALL`).
   2. Splash load **2 vị trí Ads riêng cho luồng uninstall** (UA theo `enable_ua_check` của từng placement):
@@ -293,7 +293,7 @@ Trong code:
 
 ```kotlin
 val config = AdRemoteConfig.native_onboarding_fullscreen_1_3
-ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
+NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
 ```
 
 | JSON key | Field Kotlin | Ý nghĩa |
@@ -308,7 +308,7 @@ loadNativeInternal(
     config,
     layoutRes,
     liveData,
-    ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
+    NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
 )
 ```
 
@@ -326,7 +326,7 @@ Organic là cơ chế phân loại user từ Ads SDK / logic tăng trưởng đ�
 
 Cách hoạt động trong app:
 - App **không** tự tính organic bằng local rule.
-- App gọi `ERainAd.getInstance().getShouldDisplay*(enableUaCheck)` với `enableUaCheck` lấy từ `ad_config`.
+- App gọi `NkhAd.getInstance().getShouldDisplay*(enableUaCheck)` với `enableUaCheck` lấy từ `ad_config`.
 - Khi organic/cohort rule đổi, kết quả các method này đổi theo và ảnh hưởng trực tiếp load/show từng slot.
 - DevSetting / Unlimited Ads + `reset organic` giúp QA verify lại toàn bộ vị trí ads + widget uninstall.
 
@@ -335,7 +335,7 @@ Cách hoạt động trong app:
 ### 6.1 Inter Splash
 ```kotlin
 if (AdRemoteConfig.inter_splash.isEnable && isNetwork(this)) {
-    ERainAd.getInstance().loadSplashInterstitialAds(
+    NkhAd.getInstance().loadSplashInterstitialAds(
         this, AdRemoteConfig.inter_splash.id, 30000, 5000, object : AdCallback() {
             override fun onNextAction() { moveActivity() }
         }

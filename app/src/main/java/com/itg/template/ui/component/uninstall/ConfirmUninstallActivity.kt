@@ -1,7 +1,7 @@
 package com.itg.template.ui.component.uninstall
 
 import android.widget.FrameLayout
-import com.ads.module.ads.wrapper.ApNativeAd
+import com.ads.nkh.ads.wrapper.ApNativeAd
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.itg.template.R
 import com.itg.template.ads.AdsManager

@@ -40,7 +40,7 @@ android {
             buildConfigField "String", "email_feedback", "\"glorymobile88@gmail.com\""
             manifestPlaceholders = [app_id: "ca-app-pub-3940256099942544~3347511713"]
 
-            buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
+            buildConfigField "String", "NKH_STUDIO_VERSION", "\"$nkh_studio_version\""
             buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
             buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 
@@ -61,7 +61,7 @@ android {
             manifestPlaceholders = [app_id: "ca-app-pub-7208941695689653~1614717305"]
 
 
-            buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
+            buildConfigField "String", "NKH_STUDIO_VERSION", "\"$nkh_studio_version\""
             buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
             buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 
@@ -165,7 +165,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-config'
 
     // Ads
-    implementation "com.github.trongluan99:ERain-Studio:$erain_studio_version"
+    implementation "com.github.trongluan99:NKH-NextGen:$nkh_studio_version"
     implementation "com.github.Infinity-Technologies-Global:DevConfig:$dev_config_version"
     implementation "com.github.Infinity-Technologies-Global:Module-Update-GDPR:$module_update_gdpr_version"
     implementation "com.google.android.play:review-ktx:$play_review_ktx_version"
