@@ -53,6 +53,43 @@ Tài liệu UI/Ads chi tiết (kích thước CTA, delay nút Done, vị trí na
 
 ---
 
+## 0. SDK & Version (GMA Next-Gen)
+
+Base này chạy trên **ERain-Studio 2.5**, được xây trên **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`), thay cho `play-services-ads` cũ. Phần xử lý load/show bên trong (request, preload, retry, khởi tạo SDK) nằm trong ERain; API ERain mà app gọi (`ERainAd`, `Admob`, `AppOpenManager`, callback) giữ nguyên tên hàm.
+
+| Thư viện | Biến trong `versions.gradle` | Version |
+|---|---|---|
+| ERain-Studio (`com.github.trongluan99:ERain-Studio`) | `erain_studio_version` | `2.5` |
+| GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | `ads_mobile_sdk_version` | `1.6.0` |
+| Play Billing (`com.android.billingclient:billing`) | `billing_version` | `9.0.0` |
+| DevConfig (release GitHub "1.1.3 - nextgen", tag `1.1.3`) | `dev_config_version` | `1.1.3` |
+| Module-Update-GDPR | `module_update_gdpr_version` | `2.0.2` |
+
+**Quy tắc bắt buộc:**
+
+- **Không** thêm `com.google.android.gms:play-services-ads`, kể cả gián tiếp qua thư viện khác. SDK cũ không chạy chung được với Next-Gen (build lỗi `Duplicate class com.google.android.gms.ads.*`). Không dùng DevConfig bản `*-partner` vì các bản này kéo SDK cũ.
+- **Không** gọi `MobileAds.initialize(...)` trong app. `ERainAd.getInstance().init(...)` đã khởi tạo Next-Gen SDK (kèm `InitializationConfig` và test device).
+- Kiểu dữ liệu Google Ads phải import từ package Next-Gen:
+
+  | Cũ (không dùng) | Next-Gen |
+  |---|---|
+  | `com.google.android.gms.ads.AdView` | `com.google.android.libraries.ads.mobile.sdk.banner.AdView` |
+  | `com.google.android.gms.ads.LoadAdError` | `com.google.android.libraries.ads.mobile.sdk.common.LoadAdError` |
+  | `com.google.android.gms.ads.AdValue` | `com.google.android.libraries.ads.mobile.sdk.common.AdValue` |
+  | `com.google.android.gms.ads.nativead.NativeAdView` / `MediaView` | `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` / `MediaView` |
+  | `com.google.android.gms.ads.rewarded.RewardedAd` / `RewardItem` | `com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd` / `RewardItem` |
+
+- Layout native (`layout_native_*.xml`, `layout_shimmer_native_*.xml`) phải dùng thẻ Next-Gen `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` và `...nativead.MediaView`. Thẻ cũ `com.google.android.gms.ads.nativead.*` sẽ crash lúc runtime.
+- DevConfig `1.1.3` kéo theo `NKH-NextGen` (chỉ DevConfig dùng nội bộ). Code app chỉ dùng ERain (`com.ads.module.*`) — không import `com.ads.nkh.*`.
+- Next-Gen SDK có thể trả callback quảng cáo ở background thread. Nếu code ngoài ERain/`AdsManager` cập nhật UI trực tiếp trong callback ad, phải chuyển về main thread trước.
+
+**Ads Debug Console (ERain 2.5):** ERain 2.5 có sẵn debug console (nút nổi + inspector gồm lịch sử ad, thông tin bidding, Google Ad Inspector). Console chỉ bật khi app debuggable **và** `ERainAdConfig` dùng `ENVIRONMENT_DEVELOP` — không bao giờ hiện ở bản release. Điều khiển trước `ERainAd.init(...)`:
+
+```kotlin
+mERainAdConfig.isEnableDebugMode = false          // tắt hẳn console
+mERainAdConfig.isShowFloatingDebugButton = false  // chỉ ẩn nút nổi (base đang dùng)
+```
+
 ## 1. Khởi tạo Ads và Config
 
 ### 1.1 Nguồn config
@@ -65,11 +102,12 @@ Thứ tự trong `GlobalApp.onCreate()` (bắt buộc follow):
 
 | Bước | Gọi tại | Mục đích |
 |:---:|---------|----------|
-| 1 | `MobileAds.initialize(this)` | Khởi tạo Google Mobile Ads SDK |
-| 2 | `DevConfig.init(...)` | DevConfig UI — version libs ads (xem mục 1.3) |
-| 3 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
-| 4 | `initAds()` | `ERainAd` + rule resume/inter (xem mục 1.5) |
-| 5 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | Đăng ký `AppLifecycleObserver` nếu cần welcome flow |
+| 1 | `DevConfig.init(...)` | DevConfig UI — version libs ads (xem mục 1.3) |
+| 2 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
+| 3 | `initAds()` | `ERainAd` (đồng thời khởi tạo GMA Next-Gen SDK) + rule resume/inter (xem mục 1.5) |
+| 4 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | Đăng ký `AppLifecycleObserver` nếu cần welcome flow |
+
+> Không gọi `MobileAds.initialize(...)` — Next-Gen SDK được khởi tạo bởi `ERainAd.getInstance().init(...)` (xem mục 0).
 
 - `SplashActivity.checkRemoteConfigResult()`:
   - `AdRemoteConfig.initialize(this, RemoteConfigUtils.getAdRemoteConfig())` để apply config mới nhất từ remote.
@@ -90,7 +128,7 @@ DevConfig.init(
 | Tham số | Nguồn `BuildConfig` | Hiển thị trên DevConfig UI |
 |---------|---------------------|----------------------------|
 | `nkhStudioVersion` | `ERAIN_STUDIO_VERSION` | ERain Studio / ads module version |
-| `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | Google Play Services Ads version |
+| `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | Version GMA Next-Gen SDK (`ads-mobile-sdk`) |
 | `gdprModuleVersion` | `GDPR_MODULE_VERSION` | GDPR module version |
 
 ### 1.4 Entry mở DevSetting để QA ads
@@ -101,7 +139,7 @@ DevConfig.init(
 >
 > ```gradle
 > buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
-> buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$play_services_ads_version\""
+> buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
 > buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 > ```
 
@@ -136,6 +174,7 @@ private fun initAds() {
     mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
     mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
     mERainAdConfig.intervalInterstitialAd = 35
+    mERainAdConfig.isShowFloatingDebugButton = false // Ads Debug Console của ERain 2.5 (xem mục 0)
     mERainAdConfig.idAdResume = ""
 
     ERainAd.getInstance().init(this, mERainAdConfig)

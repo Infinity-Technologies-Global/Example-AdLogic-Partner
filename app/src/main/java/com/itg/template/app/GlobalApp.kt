@@ -20,7 +20,6 @@ import com.ads.module.application.AdsMultiDexApplication
 import com.ads.module.billing.AppPurchase
 import com.ads.module.config.AdjustConfig
 import com.ads.module.config.ERainAdConfig
-import com.google.android.gms.ads.MobileAds
 import com.itg.devconfig.DevConfig
 import com.itg.template.BuildConfig
 import com.itg.template.R
@@ -47,7 +46,6 @@ class GlobalApp : AdsMultiDexApplication() {
 
     override fun onCreate() {
         super.onCreate()
-        MobileAds.initialize(this) {}
         DevConfig.init(
             context = this,
             nkhStudioVersion = BuildConfig.ERAIN_STUDIO_VERSION,
@@ -82,7 +80,7 @@ class GlobalApp : AdsMultiDexApplication() {
         mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
         mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
         mERainAdConfig.intervalInterstitialAd = 35
-
+        mERainAdConfig.isShowFloatingDebugButton = false
         mERainAdConfig.idAdResume = ""
 
         ERainAd.getInstance().init(this, mERainAdConfig)

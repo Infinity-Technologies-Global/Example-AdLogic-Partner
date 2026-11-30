@@ -59,6 +59,43 @@ Detailed UI/Ads reference (CTA size, Done button delay, native placement by page
 
 ---
 
+## 0. SDK & Versions (GMA Next-Gen)
+
+यह base **ERain-Studio 2.5** पर चलता है, जो **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`) पर बना है और legacy `play-services-ads` को replace करता है। Ad load/show internals (request, preload, retry, SDK init) ERain के अंदर हैं; app जो ERain API call करता है (`ERainAd`, `Admob`, `AppOpenManager`, callbacks) उसके method names same रहते हैं।
+
+| Library | `versions.gradle` में variable | Version |
+|---|---|---|
+| ERain-Studio (`com.github.trongluan99:ERain-Studio`) | `erain_studio_version` | `2.5` |
+| GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | `ads_mobile_sdk_version` | `1.6.0` |
+| Play Billing (`com.android.billingclient:billing`) | `billing_version` | `9.0.0` |
+| DevConfig (GitHub release "1.1.3 - nextgen", tag `1.1.3`) | `dev_config_version` | `1.1.3` |
+| Module-Update-GDPR | `module_update_gdpr_version` | `2.0.2` |
+
+**Mandatory rules:**
+
+- `com.google.android.gms:play-services-ads` **न जोड़ें** — न directly, न transitively। यह Next-Gen SDK के साथ coexist नहीं कर सकता (build fail: `Duplicate class com.google.android.gms.ads.*`)। DevConfig के `*-partner` versions इस्तेमाल न करें — वे legacy SDK लाते हैं।
+- App में `MobileAds.initialize(...)` **call न करें**। `ERainAd.getInstance().init(...)` Next-Gen SDK initialize करता है (`InitializationConfig` और test devices के साथ)।
+- Google Ads types Next-Gen package से import करें:
+
+  | Legacy (इस्तेमाल न करें) | Next-Gen |
+  |---|---|
+  | `com.google.android.gms.ads.AdView` | `com.google.android.libraries.ads.mobile.sdk.banner.AdView` |
+  | `com.google.android.gms.ads.LoadAdError` | `com.google.android.libraries.ads.mobile.sdk.common.LoadAdError` |
+  | `com.google.android.gms.ads.AdValue` | `com.google.android.libraries.ads.mobile.sdk.common.AdValue` |
+  | `com.google.android.gms.ads.nativead.NativeAdView` / `MediaView` | `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` / `MediaView` |
+  | `com.google.android.gms.ads.rewarded.RewardedAd` / `RewardItem` | `com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd` / `RewardItem` |
+
+- Native ad layouts (`layout_native_*.xml`, `layout_shimmer_native_*.xml`) में Next-Gen tags `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` और `...nativead.MediaView` इस्तेमाल करें। Legacy `com.google.android.gms.ads.nativead.*` tags runtime पर crash करते हैं।
+- DevConfig `1.1.3` transitively `NKH-NextGen` लाता है (सिर्फ DevConfig के अंदर इस्तेमाल)। App code में केवल ERain (`com.ads.module.*`) इस्तेमाल करें — `com.ads.nkh.*` import न करें।
+- Next-Gen SDK ad callbacks background thread पर दे सकता है। अगर ERain/`AdsManager` के बाहर का code ad callback से सीधे UI update करता है, तो पहले main thread पर switch करें।
+
+**Ads Debug Console (ERain 2.5):** ERain 2.5 में debug console है (floating button + inspector: ad history, bidding info, Google Ad Inspector)। यह केवल तब enable होता है जब app debuggable हो **और** `ERainAdConfig` `ENVIRONMENT_DEVELOP` इस्तेमाल करे — release build में कभी नहीं दिखता। `ERainAd.init(...)` से पहले control करें:
+
+```kotlin
+mERainAdConfig.isEnableDebugMode = false          // console पूरी तरह disable
+mERainAdConfig.isShowFloatingDebugButton = false  // सिर्फ floating button hide (इस base में इस्तेमाल)
+```
+
 ## 1. Ads Initialization and Config
 
 ### 1.1 Config sources
@@ -71,11 +108,12 @@ Detailed UI/Ads reference (CTA size, Done button delay, native placement by page
 
 | Step | Call | Purpose |
 |:---:|------|---------|
-| 1 | `MobileAds.initialize(this)` | Google Mobile Ads SDK initialize |
-| 2 | `DevConfig.init(...)` | DevConfig UI — ads lib versions (§1.3 देखें) |
-| 3 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
-| 4 | `initAds()` | `ERainAd` + resume/inter rules (§1.5 देखें) |
-| 5 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | welcome flow हो तो `AppLifecycleObserver` register |
+| 1 | `DevConfig.init(...)` | DevConfig UI — ads lib versions (§1.3 देखें) |
+| 2 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
+| 3 | `initAds()` | `ERainAd` (GMA Next-Gen SDK भी initialize करता है) + resume/inter rules (§1.5 देखें) |
+| 4 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | welcome flow हो तो `AppLifecycleObserver` register |
+
+> `MobileAds.initialize(...)` call न करें — Next-Gen SDK `ERainAd.getInstance().init(...)` से initialize होता है (§0 देखें)।
 
 - `SplashActivity.checkRemoteConfigResult()`:
   - latest remote config apply: `AdRemoteConfig.initialize(this, RemoteConfigUtils.getAdRemoteConfig())`
@@ -96,7 +134,7 @@ DevConfig.init(
 | Parameter | `BuildConfig` field | DevConfig UI पर |
 |-----------|---------------------|------------------|
 | `nkhStudioVersion` | `ERAIN_STUDIO_VERSION` | ERain Studio / ads module version |
-| `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | Google Play Services Ads version |
+| `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | GMA Next-Gen SDK version (`ads-mobile-sdk`) |
 | `gdprModuleVersion` | `GDPR_MODULE_VERSION` | GDPR module version |
 
 ### 1.4 Ads QA के लिए DevSetting entry
@@ -107,7 +145,7 @@ DevConfig.init(
 >
 > ```gradle
 > buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
-> buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$play_services_ads_version\""
+> buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
 > buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 > ```
 
@@ -142,6 +180,7 @@ private fun initAds() {
     mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
     mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
     mERainAdConfig.intervalInterstitialAd = 35
+    mERainAdConfig.isShowFloatingDebugButton = false // ERain 2.5 Ads Debug Console (§0 देखें)
     mERainAdConfig.idAdResume = ""
 
     ERainAd.getInstance().init(this, mERainAdConfig)

@@ -41,7 +41,7 @@ android {
             manifestPlaceholders = [app_id: "ca-app-pub-3940256099942544~3347511713"]
 
             buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
-            buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$play_services_ads_version\""
+            buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
             buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 
 
@@ -62,7 +62,7 @@ android {
 
 
             buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
-            buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$play_services_ads_version\""
+            buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
             buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 
             buildConfigField "Boolean", "build_debug", "false"
@@ -166,11 +166,11 @@ dependencies {
 
     // Ads
     implementation "com.github.trongluan99:ERain-Studio:$erain_studio_version"
-    implementation 'com.github.Infinity-Technologies-Global:DevConfig:1.0.7-partner'
+    implementation "com.github.Infinity-Technologies-Global:DevConfig:$dev_config_version"
     implementation "com.github.Infinity-Technologies-Global:Module-Update-GDPR:$module_update_gdpr_version"
     implementation "com.google.android.play:review-ktx:$play_review_ktx_version"
     implementation "com.facebook.shimmer:shimmer:$shimmer_version"
-    implementation "com.google.android.gms:play-services-ads:$play_services_ads_version"
+    implementation "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:$ads_mobile_sdk_version"
 
     // Billing
     implementation "com.android.billingclient:billing:$billing_version"

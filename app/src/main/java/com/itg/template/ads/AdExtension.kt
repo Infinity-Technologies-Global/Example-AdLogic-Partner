@@ -11,7 +11,7 @@ import com.ads.module.admob.Admob
 import com.ads.module.ads.ERainAd
 import com.ads.module.ads.wrapper.ApNativeAd
 import com.facebook.shimmer.ShimmerFrameLayout
-import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.itg.template.R
 import com.itg.template.ui.bases.ext.dpToPx
 

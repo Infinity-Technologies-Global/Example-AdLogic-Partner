@@ -19,11 +19,11 @@ import com.ads.module.funtion.AdCallback
 import com.ads.module.funtion.AdType
 import com.ads.module.funtion.RewardCallback
 import com.ads.module.util.AppConstant
-import com.google.android.gms.ads.AdValue
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.rewarded.RewardItem
-import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.libraries.ads.mobile.sdk.common.AdValue
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardItem
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
 import com.itg.template.ui.bases.ext.goneView
 import timber.log.Timber
 
