@@ -13,13 +13,13 @@ import android.os.Build
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat.getSystemService
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.ads.nkh.admob.Admob
-import com.ads.nkh.admob.AppOpenManager
-import com.ads.nkh.ads.NkhAd
-import com.ads.nkh.application.AdsMultiDexApplication
-import com.ads.nkh.billing.AppPurchase
-import com.ads.nkh.config.AdjustConfig
-import com.ads.nkh.config.NkhAdConfig
+import com.ads.module.admob.Admob
+import com.ads.module.admob.AppOpenManager
+import com.ads.module.ads.ERainAd
+import com.ads.module.application.AdsMultiDexApplication
+import com.ads.module.billing.AppPurchase
+import com.ads.module.config.AdjustConfig
+import com.ads.module.config.ERainAdConfig
 import com.itg.devconfig.DevConfig
 import com.itg.template.BuildConfig
 import com.itg.template.R
@@ -50,7 +50,7 @@ class GlobalApp : AdsMultiDexApplication() {
         super.onCreate()
         DevConfig.init(
             context = this,
-            nkhStudioVersion = BuildConfig.NKH_STUDIO_VERSION,
+            nkhStudioVersion = BuildConfig.ERAIN_STUDIO_VERSION,
             playServicesAdsVersion = BuildConfig.PLAY_SERVICES_ADS_VERSION,
             gdprModuleVersion = BuildConfig.GDPR_MODULE_VERSION
         )
@@ -74,18 +74,18 @@ class GlobalApp : AdsMultiDexApplication() {
 
     private fun initAds() {
         val environment =
-            if (BuildConfig.DEBUG) NkhAdConfig.ENVIRONMENT_DEVELOP else NkhAdConfig.ENVIRONMENT_PRODUCTION
-        mNkhAdConfig = NkhAdConfig(this, environment)
+            if (BuildConfig.DEBUG) ERainAdConfig.ENVIRONMENT_DEVELOP else ERainAdConfig.ENVIRONMENT_PRODUCTION
+        mERainAdConfig = ERainAdConfig(this, environment)
 
         val adjustConfig = AdjustConfig(true, resources.getString(R.string.adjust_token))
-        mNkhAdConfig.adjustConfig = adjustConfig
-        mNkhAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
-        mNkhAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
-        mNkhAdConfig.intervalInterstitialAd = 35
-        mNkhAdConfig.isShowFloatingDebugButton = false
-        mNkhAdConfig.idAdResume = ""
+        mERainAdConfig.adjustConfig = adjustConfig
+        mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
+        mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
+        mERainAdConfig.intervalInterstitialAd = 35
+        mERainAdConfig.isShowFloatingDebugButton = false
+        mERainAdConfig.idAdResume = ""
 
-        NkhAd.getInstance().init(this, mNkhAdConfig)
+        ERainAd.getInstance().init(this, mERainAdConfig)
 
         Admob.getInstance().setDisableAdResumeWhenClickAds(true)
         Admob.getInstance().setOpenActivityAfterShowInterAds(false)

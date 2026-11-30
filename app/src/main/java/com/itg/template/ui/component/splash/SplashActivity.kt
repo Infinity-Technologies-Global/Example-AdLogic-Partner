@@ -4,10 +4,10 @@ import android.os.CountDownTimer
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
-import com.ads.nkh.admob.Admob
-import com.ads.nkh.admob.AppOpenManager
-import com.ads.nkh.ads.NkhAd
-import com.ads.nkh.funtion.AdCallback
+import com.ads.module.admob.Admob
+import com.ads.module.admob.AppOpenManager
+import com.ads.module.ads.ERainAd
+import com.ads.module.funtion.AdCallback
 import com.itg.template.R
 import com.itg.template.ads.AdRemoteConfig
 import com.itg.template.ads.AdsManager
@@ -123,7 +123,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(), RemoteConfigUtils.
             AdRemoteConfig.inter_splash
         }
         if (splashInterConfig.isEnable && isNetwork(this@SplashActivity)) {
-            NkhAd.getInstance().loadSplashInterstitialAds(
+            ERainAd.getInstance().loadSplashInterstitialAds(
                 this, splashInterConfig.id, 30000, 5000, object : AdCallback() {
                     override fun onNextAction() {
                         super.onNextAction()
@@ -186,7 +186,7 @@ class SplashActivity : BaseActivity<ActivitySplashBinding>(), RemoteConfigUtils.
 
     override fun onResume() {
         super.onResume()
-        NkhAd.getInstance().onCheckShowSplashWhenFail(this@SplashActivity, object : AdCallback() {
+        ERainAd.getInstance().onCheckShowSplashWhenFail(this@SplashActivity, object : AdCallback() {
                 override fun onNextAction() {
                     super.onNextAction()
                     moveActivity()

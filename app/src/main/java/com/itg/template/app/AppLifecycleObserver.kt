@@ -2,9 +2,9 @@ package com.itg.template.app
 
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import com.ads.nkh.admob.AppOpenManager
-import com.ads.nkh.ads.NkhAd
-import com.ads.nkh.billing.AppPurchase
+import com.ads.module.admob.AppOpenManager
+import com.ads.module.ads.ERainAd
+import com.ads.module.billing.AppPurchase
 import com.itg.template.ads.AdRemoteConfig
 import com.itg.template.ads.inter_welcome
 import com.itg.template.ui.component.language.LanguageActivity
@@ -33,7 +33,7 @@ class AppLifecycleObserver : DefaultLifecycleObserver {
             if (!isDisable && ResumeAdsEntryRule.shouldShowWelcomeOnResume()
                 && !AppOpenManager.getInstance().isInterstitialShowing
                 && !AppPurchase.getInstance().isPurchased(currentActivity.applicationContext)
-                && NkhAd.getInstance().getShouldDisplayInterWelcomeBack(AdRemoteConfig.inter_welcome.enableUaCheck)
+                && ERainAd.getInstance().getShouldDisplayInterWelcomeBack(AdRemoteConfig.inter_welcome.enableUaCheck)
             ) {
                 if (AppOpenManager.getInstance().isDisableAdResumeByClickAction)
                     AppOpenManager.getInstance().isDisableAdResumeByClickAction = false

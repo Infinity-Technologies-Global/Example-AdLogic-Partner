@@ -5,7 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.FrameLayout
 import androidx.databinding.ViewDataBinding
-import com.ads.nkh.billing.AppPurchase
+import com.ads.module.billing.AppPurchase
 import com.itg.template.R
 import com.itg.template.ads.AdUnitConfig
 import com.itg.template.ads.AdsManager

@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.CompositePageTransformer
 import androidx.viewpager2.widget.MarginPageTransformer
 import androidx.viewpager2.widget.ViewPager2
-import com.ads.nkh.ads.NkhAd
+import com.ads.module.ads.ERainAd
 import com.itg.template.R
 import com.itg.template.ads.AdRemoteConfig
 import com.itg.template.ads.AdsManager
@@ -61,7 +61,7 @@ class OnBoardingActivity : BaseActivity<ActivityOnboardingBinding>() {
 
     private fun applyUninstallWidgetShortcutsFromRemoteConfig() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return
-        if (NkhAd.getInstance().getShouldDisplayWidgetUninstall(
+        if (ERainAd.getInstance().getShouldDisplayWidgetUninstall(
                 RemoteConfigUtils.getOnEnableUninstallWidget())) {
             ShortcutManager.initShortCut(this@OnBoardingActivity)
         }
@@ -140,7 +140,7 @@ class OnBoardingActivity : BaseActivity<ActivityOnboardingBinding>() {
             )
         )
 
-        if (isNetwork(this@OnBoardingActivity) && NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(
+        if (isNetwork(this@OnBoardingActivity) && ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(
                 AdRemoteConfig.native_onboarding_fullscreen_1_3.enableUaCheck))
             onboardingItems.add(
                 OnboardingItem(

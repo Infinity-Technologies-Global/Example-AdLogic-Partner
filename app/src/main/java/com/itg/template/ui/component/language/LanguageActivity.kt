@@ -2,7 +2,7 @@ package com.itg.template.ui.component.language
 
 import android.os.Handler
 import android.os.Looper
-import com.ads.nkh.ads.wrapper.ApNativeAd
+import com.ads.module.ads.wrapper.ApNativeAd
 import com.itg.devconfig.utils.setOnAdminAdToggleListener
 import com.itg.template.R
 import com.itg.template.ads.AdsManager

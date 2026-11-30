@@ -10,15 +10,15 @@ import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.MutableLiveData
-import com.ads.nkh.ads.NkhAd
-import com.ads.nkh.ads.wrapper.ApInterstitialAd
-import com.ads.nkh.ads.wrapper.ApNativeAd
-import com.ads.nkh.ads.wrapper.ApRewardAd
-import com.ads.nkh.billing.AppPurchase
-import com.ads.nkh.funtion.AdCallback
-import com.ads.nkh.funtion.AdType
-import com.ads.nkh.funtion.RewardCallback
-import com.ads.nkh.util.AppConstant
+import com.ads.module.ads.ERainAd
+import com.ads.module.ads.wrapper.ApInterstitialAd
+import com.ads.module.ads.wrapper.ApNativeAd
+import com.ads.module.ads.wrapper.ApRewardAd
+import com.ads.module.billing.AppPurchase
+import com.ads.module.funtion.AdCallback
+import com.ads.module.funtion.AdType
+import com.ads.module.funtion.RewardCallback
+import com.ads.module.util.AppConstant
 import com.google.android.libraries.ads.mobile.sdk.common.AdValue
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
@@ -66,7 +66,7 @@ object AdsManager {
             liveData.postValue(null)
             return
         }
-        NkhAd.getInstance()
+        ERainAd.getInstance()
             .loadNativeAdResultCallback(activity, config.id, layoutRes, object : AdCallback() {
                 override fun onNativeAdLoaded(nativeAd: ApNativeAd) {
                     super.onNativeAdLoaded(nativeAd)
@@ -122,7 +122,7 @@ object AdsManager {
             config,
             layoutRes,
             nativeOnboarding4AdLive,
-            NkhAd.getInstance().getShouldDisplayNativeOnboardingNormal2(config.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativeOnboardingNormal2(config.enableUaCheck)
         )
     }
 
@@ -134,7 +134,7 @@ object AdsManager {
             config,
             layoutRes,
             nativeAdOnBoardingFullLive,
-            NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
         )
     }
 
@@ -146,7 +146,7 @@ object AdsManager {
             config,
             layoutRes,
             nativeAdOnBoardingFull2Live,
-            NkhAd.getInstance().getShouldDisplayNativeOnboardingFull2(config.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativeOnboardingFull2(config.enableUaCheck)
         )
     }
 
@@ -157,7 +157,7 @@ object AdsManager {
             config,
             layoutRes,
             nativePermissionAdLive,
-            NkhAd.getInstance().getShouldDisplayNativePermission(config.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativePermission(config.enableUaCheck)
             )
     }
 
@@ -168,14 +168,14 @@ object AdsManager {
             config,
             layoutRes,
             nativeHomeAdLive,
-            NkhAd.getInstance().getShouldDisplayNativeHome(config.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativeHome(config.enableUaCheck)
         )
     }
 
     fun loadNativeSurvey(activity: Activity, layoutRes: Int) {
         loadNativeInternal(
             activity, AdRemoteConfig.native_survey, layoutRes, nativeSurveyAdLive,
-            NkhAd.getInstance()
+            ERainAd.getInstance()
                 .getShouldDisplayWidgetUninstall(AdRemoteConfig.native_survey.enableUaCheck)
         )
     }
@@ -186,7 +186,7 @@ object AdsManager {
             AdRemoteConfig.native_confirm_uninstall,
             layoutRes,
             nativeConfirmUninstallAdLive,
-            NkhAd.getInstance()
+            ERainAd.getInstance()
                 .getShouldDisplayWidgetUninstall(AdRemoteConfig.native_confirm_uninstall.enableUaCheck)
         )
     }
@@ -197,7 +197,7 @@ object AdsManager {
             AdRemoteConfig.native_welcome,
             layoutRes,
             nativeWelcomeAdLive,
-            NkhAd.getInstance().getShouldDisplayNativeWelcomeBack(AdRemoteConfig.native_welcome.enableUaCheck)
+            ERainAd.getInstance().getShouldDisplayNativeWelcomeBack(AdRemoteConfig.native_welcome.enableUaCheck)
         )
     }
 
@@ -241,13 +241,13 @@ object AdsManager {
         val config = AdRemoteConfig.inter_onboarding
         if (!config.isEnable
             || AppPurchase.getInstance().isPurchased(context)
-            || (!ignoreLimit && !NkhAd.getInstance().getShouldDisplayInterOnboarding(config.enableUaCheck))
+            || (!ignoreLimit && !ERainAd.getInstance().getShouldDisplayInterOnboarding(config.enableUaCheck))
         ) {
             interOnboarding = null
             return
         }
         interOnboarding =
-            NkhAd.getInstance().getInterstitialAds(context, config.id, object : AdCallback() {})
+            ERainAd.getInstance().getInterstitialAds(context, config.id, object : AdCallback() {})
     }
 
     fun showInterOnboarding(context: Context, ignoreLimit: Boolean = false, onAction: () -> Unit) {
@@ -255,7 +255,7 @@ object AdsManager {
         if (interstitial != null && interstitial.isReady && !AppPurchase.getInstance()
                 .isPurchased(context) && (ignoreLimit)
         ) {
-            NkhAd.getInstance()
+            ERainAd.getInstance()
                 .forceShowInterstitial(context, interstitial, object : AdCallback() {
                     override fun onNextAction() {
                         super.onNextAction()
@@ -277,7 +277,7 @@ object AdsManager {
         val config = AdRemoteConfig.inter_welcome
         if (!config.isEnable
             || AppPurchase.getInstance().isPurchased(context)
-            || (!ignoreLimit && !NkhAd.getInstance()
+            || (!ignoreLimit && !ERainAd.getInstance()
                 .getShouldDisplayInterWelcomeBack(config.enableUaCheck))
         ) {
             emit(null)
@@ -288,7 +288,7 @@ object AdsManager {
             return
         }
         var loaded: ApInterstitialAd? = null
-        loaded = NkhAd.getInstance().getInterstitialAds(context, config.id, object : AdCallback() {
+        loaded = ERainAd.getInstance().getInterstitialAds(context, config.id, object : AdCallback() {
             override fun onApInterstitialLoad(apInterstitialAd: ApInterstitialAd?) {
                 super.onApInterstitialLoad(apInterstitialAd)
                 emit(apInterstitialAd ?: loaded)
@@ -304,12 +304,12 @@ object AdsManager {
 
     fun showInterWelcome(context: Context, ignoreLimit: Boolean = false, onAction: () -> Unit) {
         val interstitial = interWelcomeAdLive.value
-        val allowShow = ignoreLimit || NkhAd.getInstance()
+        val allowShow = ignoreLimit || ERainAd.getInstance()
             .getShouldDisplayInterWelcomeBack(AdRemoteConfig.inter_welcome.enableUaCheck)
         if (interstitial != null && interstitial.isReady && !AppPurchase.getInstance()
                 .isPurchased(context) && allowShow
         ) {
-            NkhAd.getInstance()
+            ERainAd.getInstance()
                 .forceShowInterstitial(context, interstitial, object : AdCallback() {
                     override fun onNextAction() {
                         super.onNextAction()
@@ -334,7 +334,7 @@ object AdsManager {
             return
         }
 
-        NkhAd.getInstance().initRewardAds(
+        ERainAd.getInstance().initRewardAds(
             activity,
             AdRemoteConfig.reward_example.id,
             object : AdCallback() {
@@ -343,7 +343,7 @@ object AdsManager {
                     rewardExample = rewardedAd
 
                     var isEarn = false
-                    NkhAd.getInstance().showRewardAds(
+                    ERainAd.getInstance().showRewardAds(
                         activity,
                         rewardExample,
                         object : RewardCallback {
@@ -366,7 +366,7 @@ object AdsManager {
 
                             }
 
-                            // NKH RewardCallback: các hàm dưới là abstract (ERain có default)
+                            // RewardCallback: override đủ các hàm (ERain có default, NKH bắt buộc)
                             override fun onAdClicked(p0: String?, p1: String?, p2: AdType?) {}
 
                             override fun onAdImpression() {}
@@ -392,7 +392,7 @@ object AdsManager {
     ) {
         if (adUnitConfig.isEnable) {
             removeBannerView(activity, frAds)
-            if (isCollapse) NkhAd.getInstance().loadCollapsibleBanner(
+            if (isCollapse) ERainAd.getInstance().loadCollapsibleBanner(
                 activity,
                 adUnitConfig.id,
                 AppConstant.CollapsibleGravity.BOTTOM,
@@ -404,7 +404,7 @@ object AdsManager {
                             .d("Load banner on ${activity.javaClass.simpleName} failed by : ${i?.message}")
                     }
                 })
-            else NkhAd.getInstance()
+            else ERainAd.getInstance()
                 .loadBanner(activity, adUnitConfig.id, object : AdCallback() {
                     override fun onAdFailedToLoad(i: LoadAdError?) {
                         super.onAdFailedToLoad(i)
@@ -422,7 +422,7 @@ object AdsManager {
     @SuppressLint("InflateParams")
     private fun removeBannerView(activity: Activity, frAds: FrameLayout) {
         try {
-            val container = frAds.findViewById<FrameLayout>(com.ads.nkh.R.id.banner_container)
+            val container = frAds.findViewById<FrameLayout>(com.ads.module.R.id.banner_container)
             if (container != null) {
                 for (i in 0 until container.childCount) {
                     val view = container.getChildAt(i)
@@ -433,7 +433,7 @@ object AdsManager {
                 }
             }
             val shimmerFrameLayout = LayoutInflater.from(activity)
-                .inflate(com.ads.nkh.R.layout.layout_banner_control, null)
+                .inflate(com.ads.module.R.layout.layout_banner_control, null)
             frAds.removeAllViews()
             frAds.addView(shimmerFrameLayout)
         } catch (_: Exception) {

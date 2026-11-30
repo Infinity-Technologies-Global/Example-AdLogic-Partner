@@ -7,9 +7,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.updateLayoutParams
-import com.ads.nkh.admob.Admob
-import com.ads.nkh.ads.NkhAd
-import com.ads.nkh.ads.wrapper.ApNativeAd
+import com.ads.module.admob.Admob
+import com.ads.module.ads.ERainAd
+import com.ads.module.ads.wrapper.ApNativeAd
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.itg.template.R
@@ -113,9 +113,9 @@ private fun applyCtaColor(ctaButton: View, colorCTA: String) {
 }
 
 /**
- * NkhAd extension – explicit ctaHeightInDp, kept for backward-compat.
+ * ERainAd extension – explicit ctaHeightInDp, kept for backward-compat.
  */
-fun NkhAd.populateNativeAdView(
+fun ERainAd.populateNativeAdView(
     activity: Activity,
     apNativeAd: ApNativeAd,
     adPlaceHolder: FrameLayout,

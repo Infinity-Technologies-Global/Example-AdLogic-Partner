@@ -21,7 +21,7 @@ Goal: reduce app-to-app drift, improve maintainability, simplify audits, and cen
 
 ### 2. Load/show logic is the optimized baseline
 
-The current base flow — early init in `GlobalApp`, config sync in `Splash`, next-screen preload, centralized gating in `AdsManager`, and organic handling via `NkhAd.getShouldDisplay*(enableUaCheck)` — is the result of iterative optimization for:
+The current base flow — early init in `GlobalApp`, config sync in `Splash`, next-screen preload, centralized gating in `AdsManager`, and organic handling via `ERainAd.getShouldDisplay*(enableUaCheck)` — is the result of iterative optimization for:
 
 - Correct load timing
 - Reduced UI jank
@@ -51,7 +51,7 @@ For any **new custom screen** (not already present in base), partners must follo
 1. Add placement keys to `ad_config.json` / `ad_config_debug.json` and add matching properties in `AdRemoteConfig`.
 2. Add load methods in `AdsManager` (native via `loadNativeInternal`, interstitial via `load` + `show` pattern).
 3. In Activity/Fragment: load in `initViews` (optional short `postDelayed`), observe LiveData, call `populateNativeAdView` when ad exists, hide container on `null`.
-4. For sensitive placements (onboarding-like, welcome, home, permission, widget...): **100% mandatory** to attach `NkhAd.getInstance().getShouldDisplay*(config.enableUaCheck)` using the mapping in section 4.
+4. For sensitive placements (onboarding-like, welcome, home, permission, widget...): **100% mandatory** to attach `ERainAd.getInstance().getShouldDisplay*(config.enableUaCheck)` using the mapping in section 4.
 5. For banners: extend `BaseActivityWithBanner`, configure `BannerConfig`, do not load banner outside `AdsManager.loadBanner`.
 
 Detailed UI/Ads reference (CTA size, Done button delay, native placement by page):
@@ -61,12 +61,12 @@ Detailed UI/Ads reference (CTA size, Done button delay, native placement by page
 
 ## 0. SDK & Versions (GMA Next-Gen)
 
-This base runs on **NKH-NextGen 1.0.5**, which is built on the **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`) and replaces the legacy `play-services-ads`. Ad load/show internals (request, preload, retry, SDK init) live inside NKH; the app-facing NKH API (`NkhAd`, `Admob`, `AppOpenManager`, callbacks) keeps the same method names.
+This base runs on **ERain-Studio 2.6**, which is built on the **Google Mobile Ads Next-Gen SDK** (`ads-mobile-sdk`) and replaces the legacy `play-services-ads`. Ad load/show internals (request, preload, retry, SDK init) live inside ERain; the app-facing ERain API (`ERainAd`, `Admob`, `AppOpenManager`, callbacks) keeps the same method names.
 
 | Library | Variable in `versions.gradle` | Version |
 |---|---|---|
-| NKH-NextGen (`com.github.trongluan99:NKH-NextGen`) | `nkh_studio_version` | `1.0.5` |
-| GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | `ads_mobile_sdk_version` | `1.6.0` |
+| ERain-Studio (`com.github.trongluan99:ERain-Studio`) | `erain_studio_version` | `2.6` |
+| GMA Next-Gen SDK (`com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk`) | `ads_mobile_sdk_version` | `1.7.0` |
 | Play Billing (`com.android.billingclient:billing`) | `billing_version` | `9.0.0` |
 | DevConfig (GitHub release "1.1.3 - nextgen", tag `1.1.3`) | `dev_config_version` | `1.1.3` |
 | Module-Update-GDPR | `module_update_gdpr_version` | `2.0.2` |
@@ -74,7 +74,7 @@ This base runs on **NKH-NextGen 1.0.5**, which is built on the **Google Mobile A
 **Mandatory rules:**
 
 - **Do not** add `com.google.android.gms:play-services-ads`, directly or transitively. It cannot coexist with the Next-Gen SDK (build fails with `Duplicate class com.google.android.gms.ads.*`). Do not use DevConfig `*-partner` versions — they pull the legacy SDK.
-- **Do not** call `MobileAds.initialize(...)` in the app. `NkhAd.getInstance().init(...)` initializes the Next-Gen SDK (with `InitializationConfig` and test devices).
+- **Do not** call `MobileAds.initialize(...)` in the app. `ERainAd.getInstance().init(...)` initializes the Next-Gen SDK (with `InitializationConfig` and test devices).
 - Google Ads types must be imported from the Next-Gen package:
 
   | Legacy (do not use) | Next-Gen |
@@ -86,14 +86,14 @@ This base runs on **NKH-NextGen 1.0.5**, which is built on the **Google Mobile A
   | `com.google.android.gms.ads.rewarded.RewardedAd` / `RewardItem` | `com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd` / `RewardItem` |
 
 - Native ad layouts (`layout_native_*.xml`, `layout_shimmer_native_*.xml`) must use the Next-Gen tags `com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView` and `...nativead.MediaView`. Legacy `com.google.android.gms.ads.nativead.*` tags crash at runtime.
-- DevConfig `1.1.3` depends on `NKH-NextGen 1.0.0`; Gradle resolves it to the app's `1.0.5`, so DevConfig and the app share one NKH instance. Do not add ERain-Studio (`com.ads.module.*`) alongside NKH.
-- The Next-Gen SDK may deliver ad callbacks on a background thread. If code outside NKH/`AdsManager` updates UI directly from an ad callback, switch to the main thread first.
+- DevConfig `1.1.3` transitively includes `NKH-NextGen` (used only inside DevConfig, e.g. the "Admin Organic Ads" dialog). App code must use ERain (`com.ads.module.*`) only — do not import `com.ads.nkh.*`.
+- The Next-Gen SDK may deliver ad callbacks on a background thread. If code outside ERain/`AdsManager` updates UI directly from an ad callback, switch to the main thread first.
 
-**Ads Debug Console (NKH-NextGen):** NKH-NextGen ships a debug console (floating button + inspector with ad history, bidding info, and Google Ad Inspector). It is enabled only when the app is debuggable **and** `NkhAdConfig` uses `ENVIRONMENT_DEVELOP` — it never appears in release builds. Control it before `NkhAd.init(...)`:
+**Ads Debug Console (ERain 2.6):** ERain 2.6 ships a debug console (floating button + inspector with ad history, bidding info, and Google Ad Inspector). It is enabled only when the app is debuggable **and** `ERainAdConfig` uses `ENVIRONMENT_DEVELOP` — it never appears in release builds. Control it before `ERainAd.init(...)`:
 
 ```kotlin
-mNkhAdConfig.isEnableDebugMode = false          // disable the console entirely
-mNkhAdConfig.isShowFloatingDebugButton = false  // hide only the floating button (used in this base)
+mERainAdConfig.isEnableDebugMode = false          // disable the console entirely
+mERainAdConfig.isShowFloatingDebugButton = false  // hide only the floating button (used in this base)
 ```
 
 ## 1. Ads Initialization and Config
@@ -110,10 +110,10 @@ Order in `GlobalApp.onCreate()` (mandatory):
 |:---:|------|---------|
 | 1 | `DevConfig.init(...)` | DevConfig UI — ads lib versions (see §1.3) |
 | 2 | `initAdRemoteConfig()` | `AdRemoteConfig.initializeFromAssets(this)` |
-| 3 | `initAds()` | `NkhAd` (also initializes GMA Next-Gen SDK) + resume/inter rules (see §1.5) |
+| 3 | `initAds()` | `ERainAd` (also initializes GMA Next-Gen SDK) + resume/inter rules (see §1.5) |
 | 4 | `ResumeAdsEntryRule.shouldShowWelcomeOnResume()` | Register `AppLifecycleObserver` when welcome flow applies |
 
-> Do not call `MobileAds.initialize(...)` — the Next-Gen SDK is initialized by `NkhAd.getInstance().init(...)` (see §0).
+> Do not call `MobileAds.initialize(...)` — the Next-Gen SDK is initialized by `ERainAd.getInstance().init(...)` (see §0).
 
 - `SplashActivity.checkRemoteConfigResult()`:
   - `AdRemoteConfig.initialize(this, RemoteConfigUtils.getAdRemoteConfig())` to apply latest remote config.
@@ -125,7 +125,7 @@ Call **early** in `onCreate()`, before `initAdRemoteConfig()` and `initAds()`. V
 ```kotlin
 DevConfig.init(
     context = this,
-    nkhStudioVersion = BuildConfig.NKH_STUDIO_VERSION,
+    nkhStudioVersion = BuildConfig.ERAIN_STUDIO_VERSION,
     playServicesAdsVersion = BuildConfig.PLAY_SERVICES_ADS_VERSION,
     gdprModuleVersion = BuildConfig.GDPR_MODULE_VERSION
 )
@@ -133,7 +133,7 @@ DevConfig.init(
 
 | Parameter | `BuildConfig` field | Shown on DevConfig UI |
 |-----------|---------------------|------------------------|
-| `nkhStudioVersion` | `NKH_STUDIO_VERSION` | NKH NextGen / ads module version |
+| `nkhStudioVersion` | `ERAIN_STUDIO_VERSION` | ERain Studio / ads module version |
 | `playServicesAdsVersion` | `PLAY_SERVICES_ADS_VERSION` | GMA Next-Gen SDK version (`ads-mobile-sdk`) |
 | `gdprModuleVersion` | `GDPR_MODULE_VERSION` | GDPR module version |
 
@@ -144,7 +144,7 @@ DevConfig.init(
 > **Mandatory in `app/build.gradle`:** to make DevConfig UI show version info correctly, partners must declare all 3 `buildConfigField` lines below (in both `debug` and `release`):
 >
 > ```gradle
-> buildConfigField "String", "NKH_STUDIO_VERSION", "\"$nkh_studio_version\""
+> buildConfigField "String", "ERAIN_STUDIO_VERSION", "\"$erain_studio_version\""
 > buildConfigField "String", "PLAY_SERVICES_ADS_VERSION", "\"$ads_mobile_sdk_version\""
 > buildConfigField "String", "GDPR_MODULE_VERSION", "\"$module_update_gdpr_version\""
 > ```
@@ -155,15 +155,15 @@ DevConfig.init(
 
 In the current base, the core integration is implemented in `GlobalApp.initAds()`. Partners should keep this pattern when creating new apps:
 
-1. Select `environment` by build type (`NkhAdConfig.ENVIRONMENT_DEVELOP` / `NkhAdConfig.ENVIRONMENT_PRODUCTION`).
-2. Create `mNkhAdConfig = NkhAdConfig(this, environment)`.
-3. Set required config fields before calling `NkhAd.init(...)`:
+1. Select `environment` by build type (`ERainAdConfig.ENVIRONMENT_DEVELOP` / `ERainAdConfig.ENVIRONMENT_PRODUCTION`).
+2. Create `mERainAdConfig = ERainAdConfig(this, environment)`.
+3. Set required config fields before calling `ERainAd.init(...)`:
    - `adjustConfig`
    - `facebookClientToken`
    - `adjustTokenTiktok`
    - `intervalInterstitialAd`
    - `idAdResume`
-4. Call `NkhAd.getInstance().init(this, mNkhAdConfig)`.
+4. Call `ERainAd.getInstance().init(this, mERainAdConfig)`.
 5. Apply extra resume/inter rules:
    - `Admob.getInstance().setDisableAdResumeWhenClickAds(true)`
    - `Admob.getInstance().setOpenActivityAfterShowInterAds(true)`
@@ -173,17 +173,17 @@ Reference snippet:
 ```kotlin
 private fun initAds() {
     val environment =
-        if (BuildConfig.DEBUG) NkhAdConfig.ENVIRONMENT_DEVELOP else NkhAdConfig.ENVIRONMENT_PRODUCTION
-    mNkhAdConfig = NkhAdConfig(this, environment)
+        if (BuildConfig.DEBUG) ERainAdConfig.ENVIRONMENT_DEVELOP else ERainAdConfig.ENVIRONMENT_PRODUCTION
+    mERainAdConfig = ERainAdConfig(this, environment)
 
-    mNkhAdConfig.adjustConfig = AdjustConfig(true, resources.getString(R.string.adjust_token))
-    mNkhAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
-    mNkhAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
-    mNkhAdConfig.intervalInterstitialAd = 35
-    mNkhAdConfig.isShowFloatingDebugButton = false // NKH-NextGen Ads Debug Console (see §0)
-    mNkhAdConfig.idAdResume = ""
+    mERainAdConfig.adjustConfig = AdjustConfig(true, resources.getString(R.string.adjust_token))
+    mERainAdConfig.facebookClientToken = resources.getString(R.string.facebook_client_token)
+    mERainAdConfig.adjustTokenTiktok = resources.getString(R.string.event_token)
+    mERainAdConfig.intervalInterstitialAd = 35
+    mERainAdConfig.isShowFloatingDebugButton = false // ERain 2.6 Ads Debug Console (see §0)
+    mERainAdConfig.idAdResume = ""
 
-    NkhAd.getInstance().init(this, mNkhAdConfig)
+    ERainAd.getInstance().init(this, mERainAdConfig)
 }
 ```
 
@@ -207,7 +207,7 @@ Before release, verify the partner app's AdMob application ID and Privacy & mess
   - Normal app open: `AdRemoteConfig.inter_splash`.
   - Uninstall ShortCut: `AdRemoteConfig.inter_splash_uninstall`.
   - Condition: `isEnable == true` and network available.
-  - API: `NkhAd.getInstance().loadSplashInterstitialAds(...)`.
+  - API: `ERainAd.getInstance().loadSplashInterstitialAds(...)`.
   - On successful load (`onAdLoaded`), preload `native_language` (skip preload when entering from Uninstall ShortCut).
 - Banner Splash:
   - Normal app open: `AdRemoteConfig.banner_splash`.
@@ -242,7 +242,7 @@ Before release, verify the partner app's AdMob application ID and Privacy & mess
 - Reload interval follows `reloadIntervalSeconds`.
 
 ### 2.6 ShortCut config + load Ads
-- **Enable/disable only via Remote Config**: do not hard-code shortcut creation. Example for Uninstall ShortCut: flag `on_enable_uninstall_widget` (`RemoteConfigUtils.getOnEnableUninstallWidget()`), combined with `NkhAd.getInstance().getShouldDisplayWidgetUninstall(...)` before `ShortcutManager.initShortCut(...)`.
+- **Enable/disable only via Remote Config**: do not hard-code shortcut creation. Example for Uninstall ShortCut: flag `on_enable_uninstall_widget` (`RemoteConfigUtils.getOnEnableUninstallWidget()`), combined with `ERainAd.getInstance().getShouldDisplayWidgetUninstall(...)` before `ShortcutManager.initShortCut(...)`.
 - **Uninstall ShortCut — required flow**:
   1. User taps shortcut → open `SplashActivity` (with `FROM_SHORTCUT = ACTION_OPEN_UNINSTALL`).
   2. Splash loads **2 dedicated uninstall-flow ad placements** (UA via each placement’s `enable_ua_check`):
@@ -298,7 +298,7 @@ In code:
 
 ```kotlin
 val config = AdRemoteConfig.native_onboarding_fullscreen_1_3
-NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
+ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
 ```
 
 | JSON key | Kotlin field | Meaning |
@@ -313,7 +313,7 @@ loadNativeInternal(
     config,
     layoutRes,
     liveData,
-    NkhAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
+    ERainAd.getInstance().getShouldDisplayNativeOnboardingFull1(config.enableUaCheck)
 )
 ```
 
@@ -331,7 +331,7 @@ Organic is user classification from Ads SDK / growth logic used to:
 
 How it works in this app:
 - The app does **not** compute organic with local rules.
-- The app calls `NkhAd.getInstance().getShouldDisplay*(enableUaCheck)` with `enableUaCheck` from `ad_config`.
+- The app calls `ERainAd.getInstance().getShouldDisplay*(enableUaCheck)` with `enableUaCheck` from `ad_config`.
 - When organic/cohort rules change, these method results change and directly affect load/show per slot.
 - DevSetting / Unlimited Ads + `reset organic` help QA re-verify all ad placements + uninstall widget.
 
@@ -340,7 +340,7 @@ How it works in this app:
 ### 6.1 Inter Splash
 ```kotlin
 if (AdRemoteConfig.inter_splash.isEnable && isNetwork(this)) {
-    NkhAd.getInstance().loadSplashInterstitialAds(
+    ERainAd.getInstance().loadSplashInterstitialAds(
         this, AdRemoteConfig.inter_splash.id, 30000, 5000, object : AdCallback() {
             override fun onNextAction() { moveActivity() }
         }

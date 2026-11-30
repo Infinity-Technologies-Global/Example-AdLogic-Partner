@@ -70,7 +70,7 @@
                         android:paddingBottom="6dp"
                         android:textColor="@color/color_main"
                         android:textSize="12sp"
-                        tools:text="NKH NextGen v1.0.5 • Ads SDK v23.0.0" />
+                        tools:text="ERain Studio v2.6 • Ads SDK v23.0.0" />
                 </LinearLayout>
 
                 <!-- ═══════════════════════════════════════ -->
@@ -995,7 +995,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/regular"
-                        android:text="Read-only status from NkhAd SDK"
+                        android:text="Read-only status from ERainAd SDK"
                         android:textColor="@color/color_text_secondary"
                         android:textSize="11sp" />
 

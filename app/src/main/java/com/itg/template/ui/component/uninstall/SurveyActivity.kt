@@ -3,7 +3,7 @@ package com.itg.template.ui.component.uninstall
 import android.content.Intent
 import android.provider.Settings
 import androidx.core.net.toUri
-import com.ads.nkh.ads.wrapper.ApNativeAd
+import com.ads.module.ads.wrapper.ApNativeAd
 import com.itg.template.R
 import com.itg.template.ads.AdsManager
 import com.itg.template.ads.populateNativeAdView
