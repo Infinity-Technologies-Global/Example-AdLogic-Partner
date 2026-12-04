@@ -67,7 +67,7 @@ ext {
     
     // Ads & Billing
     erain_studio_version = '2.6'
-    dev_config_version = '2.1'
+    dev_config_version = '2.2'
     module_update_gdpr_version = '2.0.2'
     play_review_ktx_version = '2.0.2'
     ads_mobile_sdk_version = '1.7.0'
